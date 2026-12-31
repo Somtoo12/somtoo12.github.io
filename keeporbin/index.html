@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KeepOrBin: free up space on your Windows PC, one file at a time</title>
+<meta name="description" content="KeepOrBin finds the big videos, movies and pictures on your Windows PC and shows you each one, so you can keep it or delete it.">
+<link rel="canonical" href="https://somtoo12.github.io/keeporbin/">
+<meta property="og:title" content="KeepOrBin: see it, then keep it or delete it">
+<meta property="og:description" content="Find what's filling up your Windows PC and decide one file at a time.">
+<meta property="og:image" content="https://somtoo12.github.io/keeporbin/share.jpg">
+<meta property="og:url" content="https://somtoo12.github.io/keeporbin/"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<section class="stage" id="stage">
+  <img id="pic" src="desert.jpg" alt="">
+  <header class="wrap top"><a href="./">KeepOrBin</a><a href="../">More apps</a></header>
+  <div class="wrap say">
+    <h1>See it.<br>Keep it or delete it.</h1>
+    <p>Your PC is full, and you can't tell what's safe to remove. KeepOrBin shows you each video and picture, so you know exactly what you're deleting.</p>
+    <p><strong>Coming soon to the Microsoft Store.</strong></p>
+  </div>
+  <div class="wrap deck">
+    <div class="row">
+      <div class="file" aria-live="polite"><strong id="name"></strong><span id="meta"></span></div>
+      <div class="btns">
+        <button id="keep">Keep</button><button id="del">Delete</button>
+        <button id="empty" hidden>Empty Recycle Bin</button><button id="again" hidden>Start again</button>
+      </div>
+    </div>
+    <div class="bar" aria-hidden="true"><i class="u" id="u"></i><i class="b" id="b"></i></div>
+    <div class="key"><span style="--c:var(--used)" id="ku"></span><span style="--c:var(--bin)" id="kb"></span><span style="--c:rgba(255,255,255,.5)" id="kf"></span></div>
+  </div>
+</section>
+
+<main>
+  <section class="wrap band">
+    <h2>Watch the video before you let it go</h2>
+    <p class="soft">"VID_2041.mp4" tells you nothing. KeepOrBin plays it right there, with the biggest files at the top of the list.</p>
+    <div class="shotbox"><img class="shot" src="videos.png" width="1224" height="792" alt="KeepOrBin playing a video, with large Keep and Delete buttons under it and a list of the biggest videos on the left"></div>
+  </section>
+
+  <section class="wrap band">
+    <h2>You always know where a file went</h2>
+    <div class="paths">
+      <div><h3>Most files go to the Recycle Bin</h3><p>Pressed Delete by mistake? Undo it straight away, or open the bin inside the app, look at the file and put it back. Your space comes back when you empty the bin.</p></div>
+      <div><h3>Very big files get a warning</h3><p>Some files are too big for the bin and would be erased for good. KeepOrBin tells you before it happens and lets you cancel.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap band two">
+    <h2>Before you try it</h2>
+    <dl>
+      <dt>Does it delete anything by itself?</dt><dd>No. Nothing is deleted until you choose it.</dd>
+      <dt>Does it upload my files?</dt><dd>No. There is no account and nothing leaves your PC. The <a href="privacy.html">privacy policy</a> explains what it reads.</dd>
+      <dt>Will it ask me about the same file twice?</dt><dd>No. When you press Keep, it remembers, so you can come back later and carry on.</dd>
+      <dt>What else can it show me?</dt><dd>How much space is left, your biggest folders, music, documents, zip files, installers and other big files.</dd>
+    </dl>
+  </section>
+
+  <section class="end">
+    <img src="night.jpg" alt="" loading="lazy">
+    <div class="wrap"><h2>Your PC has more room than you think.</h2><p>KeepOrBin is coming soon to the Microsoft Store.</p></div>
+  </section>
+</main>
+<footer><div class="wrap"><a href="privacy.html">Privacy policy</a><a href="../">More apps</a><span><a href="https://github.com/Somtoo12/somtoo12.github.io/issues">Questions and feedback</a></span></div></footer>
+
+<script>
+// A pretend PC with sample files. Nothing here touches the visitor's computer.
+const files=[["desert","Road trip.mp4",14.2],["lake","Lake weekend.mp4",9.6],["night","Camping.mov",11.8],["mountain","Mountain hike.mp4",7.4],["beach","Beach evening.mp4",12.5]];
+const total=256,start=241,$=id=>document.getElementById(id),gb=n=>n.toFixed(1).replace(/\.0$/,"")+" GB";
+let i,used,bin,kept;
+files.forEach(f=>{new Image().src=f[0]+".jpg"});
+function draw(note){
+  const end=i>=files.length;
+  $("keep").hidden=$("del").hidden=end;$("empty").hidden=!(end&&bin);$("again").hidden=!(end&&!bin);
+  if(!end){$("pic").src=files[i][0]+".jpg";$("name").textContent=files[i][1];$("meta").textContent=gb(files[i][2])+(note?" · "+note:" · Sample file. Try it.")}
+  $("u").style.width=used/total*100+"%";$("b").style.width=bin/total*100+"%";
+  $("ku").textContent=gb(used)+" used";$("kb").textContent=gb(bin)+" in the Recycle Bin";$("kf").textContent=gb(total-used-bin)+" free";
+}
+function go(how){
+  const f=files[i],old=$("pic").cloneNode();old.removeAttribute("id");old.className="leave";$("pic").after(old);
+  if(how==="del"){used-=f[2];bin+=f[2]}else kept++;
+  i++;draw(how==="del"?"The last one went to the bin":"You kept the last one");
+  old.getBoundingClientRect();old.classList.add(how);setTimeout(()=>old.remove(),600);
+  if(i>=files.length){
+    $("name").textContent=bin?"All done. Now empty the bin.":"All done. You kept everything.";
+    $("meta").textContent=bin?"That gives you "+gb(bin)+" back":"Nothing was deleted";$(bin?"empty":"again").focus({preventScroll:true})}
+}
+function reset(){i=0;used=start;bin=0;kept=0;draw()}
+$("keep").onclick=()=>go("keep");$("del").onclick=()=>go("del");
+$("empty").onclick=()=>{const b=bin;bin=0;draw();$("name").textContent=gb(b)+" freed";$("meta").textContent="Now imagine that on your PC";$("again").focus({preventScroll:true})};
+$("again").onclick=()=>{reset();$("keep").focus({preventScroll:true})};
+reset();
+</script>
+</body>
+</html>
